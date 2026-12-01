@@ -1,0 +1,27 @@
+# Untuk server selain CasaOS: docker compose up -d --build
+services:
+  cetakin:
+    build: .
+    image: ghcr.io/donnycode404/cetakin:latest
+    container_name: cetakin
+    restart: unless-stopped
+    ports:
+      - "8095:8095"
+    environment:
+      TZ: Asia/Jakarta
+      ADMIN_USER: admin
+      ADMIN_PASSWORD: GantiPasswordIni123
+      PUBLIC_BASE_URL: ""
+      LOCAL_BASE_URL: ""
+      MAX_UPLOAD_MB: "25"
+      RETENTION_DAYS: "0"
+    volumes:
+      - ./data:/data
+      - /dev/bus/usb:/dev/bus/usb
+    device_cgroup_rules:
+      - "c 189:* rmw"
+      - "c 180:* rmw"
+    deploy:
+      resources:
+        limits:
+          memory: 1536M

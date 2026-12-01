@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kirim file ke CetakIn</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f4,#0f1115);--sf:light-dark(#fff,#171a21);--sf2:light-dark(#f6f7fa,#1d212a);--bd:light-dark(#dfe3ea,#2a2f3a);--ink:light-dark(#171a21,#e8eaf0);--mut:light-dark(#5d6474,#9aa1b0);--p:light-dark(#2f5bea,#6d8dff);--pi:light-dark(#fff,#0b0d12);--ok:light-dark(#11804c,#3ccf8e);--er:light-dark(#c4342d,#ff7b72);--stage:light-dark(#e3e6ec,#0b0d12)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd);background:var(--sf);font-weight:700}
+header i{width:30px;height:30px;border-radius:9px;background:var(--p);color:var(--pi);display:grid;place-items:center;font-style:normal}
+header small{margin-left:auto;color:var(--mut);font-weight:500;font-size:12px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.wrap{max-width:480px;width:100%;margin:auto;padding:24px 16px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:18px;margin:0;text-align:center}.mut{color:var(--mut);font-size:13px;text-align:center;margin:0 0 6px}
+.opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px;border:1px solid var(--bd);border-radius:14px;background:var(--sf);cursor:pointer;text-align:center;font:inherit;color:inherit;width:100%}
+.opt:hover{border-color:var(--p)}.opt .eg{color:var(--ink);font-weight:600}.opt span{line-height:1.7}.opt svg{width:30px;height:30px}.opt b{font-size:16px}.opt span{color:var(--mut);font-size:13px}
+.back{background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;align-self:flex-start;padding:0}
+.viewer{flex:1;min-height:0;background:#000;display:grid;place-items:center;position:relative}
+.viewer img,.viewer iframe{max-width:100%;max-height:100%;object-fit:contain;display:block;border:0}
+.viewer .doc{color:#cfd3da;text-align:center;padding:20px}.viewer .doc b{display:block;font-size:46px;color:#fff}
+.bar{background:var(--sf);border-top:1px solid var(--bd);padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row small{color:var(--mut);font-weight:600}
+.thumbs{display:flex;gap:8px;overflow-x:auto;justify-content:center;padding:2px}
+.thumbs button{flex:none;width:50px;height:50px;border-radius:8px;border:2px solid var(--bd);padding:0;overflow:hidden;background:var(--sf2);cursor:pointer;font:700 10px sans-serif;color:var(--mut)}
+.thumbs button.on{border-color:var(--p)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:46px;border-radius:11px;border:1px solid var(--bd);background:var(--sf);font:600 15px Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.btn.d{color:var(--er);border-color:color-mix(in srgb,var(--er) 50%,var(--bd))}.btn.p{background:var(--p);color:var(--pi);border-color:var(--p);grid-column:1/-1}
+.btn:disabled{opacity:.5}.clr{background:none;border:0;color:var(--er);font:600 13px sans-serif;cursor:pointer}
+.done{text-align:center}.done .ok{width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);display:grid;place-items:center;margin:0 auto 8px;font-size:32px}
+.prog{height:6px;border-radius:4px;background:var(--sf2);overflow:hidden}.prog i{display:block;height:100%;background:var(--p);width:0;transition:width .2s}
+.err{color:var(--er);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></i>CetakIn</header>
+<main id="m"></main>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="pick" type="file" multiple hidden>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC={cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#3b82f6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#16a34a"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>'};
+const EXTG=[['Dokumen',['pdf','doc','docx','odt','rtf','txt']],['Tabel',['xls','xlsx','ods','csv']],['Presentasi',['ppt','pptx','odp']],['Foto',['jpg','jpeg','png','webp','heic','heif','avif','gif','bmp','tif','tiff']]];
+const INFO=window.CETAKIN_KIRIM||{folder:'Inbox',maxmb:25,exts:['pdf','jpg','jpeg','png']};$('#pick').accept=INFO.exts.map(e=>'.'+e).join(',');
+let F=[],cur=0,stage='pick',err='';
+const isImg=f=>/^image\//.test(f.type)||/\.(heic|heif|avif)$/i.test(f.name);
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.bad!==undefined){const y=F[+t.dataset.bad];if(y&&!y.bad){y.bad=true;draw()}}},true);const ext=n=>(n.split('.').pop()||'').toUpperCase().slice(0,4);
+function add(list){err='';for(const f of list){const e=(f.name.split('.').pop()||'').toLowerCase();if(!INFO.exts.includes(e)&&!(f.type==='image/jpeg'&&!f.name.includes('.'))){err=`${f.name}: format .${e} tidak didukung`;continue}if(f.size>INFO.maxmb*1048576){err=`${f.name} lebih dari ${INFO.maxmb} MB`;continue}F.push({f,url:isImg(f)?URL.createObjectURL(f):null})}if(F.length){cur=F.length-1;stage='review'}draw()}
+function draw(){const m=$('#m');
+if(stage==='pick'){m.innerHTML=`<div class="wrap"><h1>Pilih cara upload</h1><p class="mut">Foto dokumen dengan kamera, atau kirim file yang sudah ada di HP.</p>
+<button class="opt" data-a="cam">${IC.cam}<b>Kamera</b><span>Foto dokumen langsung dari kamera HP</span></button>
+<button class="opt" data-a="pick">${IC.up}<b>Upload file</b><span>${EXTG.map(([g,l])=>[g,l.filter(e=>INFO.exts.includes(e))]).filter(x=>x[1].length).map(([g,l])=>`<b class="eg">${g}</b> ${l.map(e=>'.'+e).join(' ')}`).join('<br>')}<br><b class="eg">Maks ${INFO.maxmb} MB</b> per file</span></button>${err?`<p class="err">${esc(err)}</p>`:''}</div>`;return}
+if(stage==='done'){m.innerHTML=`<div class="wrap done"><div class="ok"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h1>${done.n} file terkirim</h1><p class="mut">File sudah masuk ke CetakIn.${done.e.length?'<br><span class="err">'+done.e.map(esc).join('<br>')+'</span>':''}</p><button class="btn p" data-a="again">Kirim file lagi</button></div>`;return}
+const x=F[cur];m.innerHTML=`<div class="viewer">${x.url&&!x.bad?`<img alt="" src="${x.url}" data-bad="${cur}">`:`<div class="doc"><b>${esc(ext(x.f.name))}</b>${esc(x.f.name)}<br><small>${x.f.size>=1048576?(x.f.size/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(x.f.size/1024))+' KB'} · ${x.bad?'browser HP ini belum bisa menampilkan foto '+esc(ext(x.f.name))+'. Tetap bisa dikirim: di CetakIn otomatis diubah ke JPG.':'halaman bisa dilihat di CetakIn setelah terkirim'}</small></div>`}</div>
+<div class="bar"><div class="row"><small>File ${cur+1} dari ${F.length} · ${esc(x.f.name)}</small><button class="clr" data-a="clear">Hapus semua</button></div>
+<div class="thumbs">${F.map((y,i)=>`<button class="${i===cur?'on':''}" data-a="go" data-i="${i}" aria-label="${esc(y.f.name)}">${y.url&&isImg(y.f)&&!y.bad?`<img alt="" src="${y.url}" data-bad="${i}">`:esc(ext(y.f.name))}</button>`).join('')}</div>
+${stage==='send'?`<div class="prog"><i id="pr"></i></div>`:''}${err?`<p class="err">${esc(err)}</p>`:''}
+<div class="btns"><button class="btn d" data-a="rm" ${stage==='send'?'disabled':''}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg> Hapus</button><button class="btn" data-a="more" ${stage==='send'?'disabled':''}>＋ Tambah lagi</button><button class="btn p" data-a="send" ${stage==='send'?'disabled':''}>${stage==='send'?'Mengirim…':`Upload (${F.length})`}</button></div></div>`}
+let done={n:0,e:[]};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+if(a==='cam')$('#cam').click();else if(a==='pick'||a==='more')$('#pick').click();
+else if(a==='go'){cur=+t.dataset.i;draw()}
+else if(a==='rm'){const [y]=F.splice(cur,1);if(y.url)URL.revokeObjectURL(y.url);cur=Math.max(0,cur-1);if(!F.length)stage='pick';draw()}
+else if(a==='clear'){F.forEach(y=>y.url&&URL.revokeObjectURL(y.url));F=[];stage='pick';draw()}
+else if(a==='again'){F=[];stage='pick';draw()}
+else if(a==='send'){stage='send';err='';draw();const fd=new FormData();F.forEach(y=>fd.append('file',y.f));const xh=new XMLHttpRequest();xh.open('POST',location.pathname.replace(/\/$/,'')+'/upload');
+ xh.upload.onprogress=ev=>{const p=$('#pr');if(p&&ev.lengthComputable)p.style.width=(ev.loaded/ev.total*100)+'%'};
+ xh.onload=()=>{let j={};try{j=JSON.parse(xh.responseText)}catch(_){}if(xh.status<300){done={n:(j.ids||[]).length,e:j.errors||[]};F.forEach(y=>y.url&&URL.revokeObjectURL(y.url));F=[];stage='done'}else{err=j.detail||'Gagal mengirim';stage='review'}draw()};
+ xh.onerror=()=>{err='Koneksi terputus. Coba lagi.';stage='review';draw()};xh.send(fd)}});
+['cam','pick'].forEach(id=>$('#'+id).addEventListener('change',e=>{add([...e.target.files]);e.target.value=''}));
+draw()})();
+</script>
+</body>
+</html>

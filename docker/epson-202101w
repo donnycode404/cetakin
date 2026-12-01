@@ -1,0 +1,12 @@
+#!/bin/sh
+# Filter CUPS untuk driver Epson 202101w (L3210 dkk). Driver aslinya x86_64:
+# di mini PC x86_64 dijalankan langsung, di ARM lewat emulator qemu.
+R=/opt/x86root
+LP="$R/lib/x86_64-linux-gnu:$R/usr/lib/x86_64-linux-gnu:$R/lib64:/opt/epson-inkjet-printer-202101w/lib64"
+case "$(uname -m)" in
+  x86_64|amd64) Q="" ;;
+  *) Q="/usr/bin/qemu-x86_64-static" ;;
+esac
+# Filter Epson membaca nama printer dari argv[0] untuk mengambil PPD dari CUPS.
+# Di dalam skrip, argv[0] asli hilang, jadi pakai variabel PRINTER dari CUPS.
+exec $Q "$R/lib64/ld-linux-x86-64.so.2" --library-path "$LP" --argv0 "${PRINTER:-$0}" "$R/bin/epson_inkjet_printer_filter" "$@"

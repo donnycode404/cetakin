@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="CetakIn">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f5bea"/>
+      <stop offset="1" stop-color="#1b2a6b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="url(#g)"/>
+  <circle cx="1090" cy="40" r="170" fill="#ffffff" opacity="0.06"/>
+  <circle cx="1010" cy="290" r="120" fill="#ffffff" opacity="0.05"/>
+  <rect x="96" y="92" width="116" height="116" rx="28" fill="#ffffff"/>
+  <g fill="none" stroke="#2f5bea" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M85 98V78a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v20" transform="translate(32 40) scale(1.25)"/>
+    <rect x="78" y="116" width="60" height="30" rx="6" transform="translate(32 36) scale(1.0)"/>
+    <path d="M118 150v14H106v-14" transform="translate(0 0)" opacity="0"/>
+  </g>
+  <text x="252" y="158" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="84" font-weight="700" fill="#ffffff">CetakIn</text>
+  <text x="256" y="206" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="30" fill="#dbe4ff">Cetak dokumen, resi, dan foto dari browser atau HP</text>
+</svg>

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+*.zip
+.env
+
+# lokal dev
+dev/.venv/
+dev/data-lokal/

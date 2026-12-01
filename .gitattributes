@@ -1,0 +1,4 @@
+* text=auto
+*.sh text eol=lf
+docker/epson-202101w text eol=lf
+*.png binary

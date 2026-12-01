@@ -1,0 +1,95 @@
+# CetakIn untuk CasaOS — App Store > Custom Install > Import (tempel isi file ini)
+# Aman walau printer belum dicolok: tidak ada "devices:" yang wajib ada.
+name: cetakin
+services:
+  cetakin:
+    image: ghcr.io/donnycode404/cetakin:latest   # dibangun otomatis oleh GitHub Actions
+    pull_policy: always
+    container_name: cetakin
+    hostname: cetakin
+    restart: unless-stopped
+    cpu_shares: 90
+    command: []
+    deploy:
+      resources:
+        limits:
+          memory: 1536M            # LibreOffice + layanan cetak butuh lebih dari 1 GB saat mengubah Word/Excel
+    environment:
+      - TZ=Asia/Jakarta
+      - ADMIN_USER=admin
+      - ADMIN_PASSWORD=GantiPasswordIni123   # WAJIB diganti sebelum Install. Dipakai saat pertama jalan, bisa diganti lagi di Pengaturan > Akun
+      - PUBLIC_BASE_URL=   # opsional: domain publik untuk link share & QR (mis. https://cetak.domainmu.com). Kosong = pakai alamat yang dibuka di browser
+      - LOCAL_BASE_URL=   # opsional: alamat lokal untuk aplikasi Android. Kosong = otomatis
+      - MAX_UPLOAD_MB=25
+      - RETENTION_DAYS=0             # 0 = file disimpan terus. Isi angka (mis. 14) untuk hapus otomatis file lama di folder Inbox
+      - SHARE_CODE_LENGTH=10
+      - USB_SCAN_INTERVAL=3
+    ports:
+      - target: 8095
+        published: "8095"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/CetakIn/data
+        target: /data
+      - type: bind                 # akses semua port USB, printer boleh dicolok/dicabut kapan saja
+        source: /dev/bus/usb
+        target: /dev/bus/usb
+    device_cgroup_rules:
+      - "c 189:* rmw"              # izin perangkat USB (printer, scanner)
+      - "c 180:* rmw"              # izin printer USB (usblp)
+    privileged: false              # kalau printer tetap tidak terdeteksi, ubah ke true
+    cap_add: []
+    networks:
+      - default
+    labels:
+      icon: https://raw.githubusercontent.com/donnycode404/cetakin/main/app/static/icon.svg
+    x-casaos:
+      envs:
+        - container: ADMIN_PASSWORD
+          description:
+            en_us: Password awal admin (ganti setelah login pertama)
+        - container: PUBLIC_BASE_URL
+          description:
+            en_us: Alamat domain untuk link share & QR
+        - container: LOCAL_BASE_URL
+          description:
+            en_us: Alamat lokal (IP mini PC)
+        - container: RETENTION_DAYS
+          description:
+            en_us: Hapus otomatis file lama di Inbox (hari, 0 = tidak)
+      ports:
+        - container: "8095"
+          description:
+            en_us: Web UI
+      volumes:
+        - container: /data
+          description:
+            en_us: File, antrean, pengaturan, dan folder driver
+        - container: /dev/bus/usb
+          description:
+            en_us: Port USB untuk printer & scanner
+networks:
+  default:
+    name: cetakin_default
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  author: donnycode404
+  category: Utilities
+  description:
+    en_us: Cetak dokumen, resi, dan foto dari browser atau HP. Printer USB terdeteksi otomatis, antrean dengan jeda, share link dengan QR.
+  developer: donnycode404
+  hostname: ""
+  icon: https://raw.githubusercontent.com/donnycode404/cetakin/main/app/static/icon.svg
+  index: /
+  is_uncontrolled: false
+  main: cetakin
+  port_map: "8095"
+  scheme: http
+  tagline:
+    en_us: Cetak dokumen, resi, dan foto
+  title:
+    custom: ""
+    en_us: CetakIn
